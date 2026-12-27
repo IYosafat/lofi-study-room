@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lofi Study Room — Telyu Lantern</title>
+  <!-- Google Fonts: Lora (Serif klasik) & Plus Jakarta Sans (UI bersih) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="antialiased selection:bg-amberwarm-500/30 selection:text-amberwarm-400">
+
+  <div id="toast-container" role="status" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- NAVBAR ATAS -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-night-900/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Kiri: Logo Bulan/Lentera + Teks -->
+      <a href="#ruang" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-amberwarm-500/15 border border-amberwarm-500/30 flex items-center justify-center text-amberwarm-400 group-hover:bg-amberwarm-500/25 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-serif font-semibold text-lg tracking-tight text-ivory block leading-none">Lofi Study Room</span>
+          <span class="text-[10px] text-muted tracking-wider uppercase hidden sm:block mt-0.5">Telyu Lantern • CBK2CAB3</span>
+        </div>
+      </a>
+
+      <!-- Tengah: Navigasi Halus -->
+      <nav class="hidden md:flex items-center gap-1 bg-night-850/90 p-1 rounded-full border border-white/[0.06]">
+        <a href="#ruang" class="px-4 py-1.5 rounded-full text-sm font-medium text-ivory hover:bg-white/[0.06] transition">Ruang</a>
+        <a href="#suasana" class="px-4 py-1.5 rounded-full text-sm font-medium text-muted hover:text-ivory hover:bg-white/[0.06] transition">Suasana</a>
+        <a href="#fokus" class="px-4 py-1.5 rounded-full text-sm font-medium text-muted hover:text-ivory hover:bg-white/[0.06] transition">Fokus</a>
+        <a href="/lab" class="px-4 py-1.5 rounded-full text-sm font-medium text-amberwarm-400 hover:bg-amberwarm-500/15 transition flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amberwarm-400 animate-pulse"></span>
+          Lab Multimedia
+        </a>
+      </nav>
+
+      <!-- Kanan: Pill Switch Latar Animasi & Tombol Masuk -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button id="toggle-anim-btn" type="button" aria-pressed="true"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-night-850 border border-white/10 hover:border-amberwarm-500/40 text-xs sm:text-sm text-ivory transition cursor-pointer"
+          title="Matikan animasi latar untuk menghemat baterai">
+          <span id="anim-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <span class="text-muted hidden sm:inline">Latar animasi:</span>
+          <span id="anim-status-text" class="font-semibold text-ivory">nyala</span>
+        </button>
+
+        <button id="open-login-btn" type="button"
+          class="px-4 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-xs sm:text-sm font-medium text-ivory transition cursor-pointer">
+          <span id="user-display-name">Masuk</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Mobile -->
+    <div class="flex md:hidden items-center justify-center gap-2 px-4 py-2 border-t border-white/[0.05] bg-night-900/95 text-xs">
+      <a href="#ruang" class="px-3 py-1 rounded-full text-ivory bg-white/[0.06]">Ruang</a>
+      <a href="#suasana" class="px-3 py-1 rounded-full text-muted hover:text-ivory">Suasana</a>
+      <a href="#fokus" class="px-3 py-1 rounded-full text-muted hover:text-ivory">Fokus</a>
+      <a href="/lab" class="px-3 py-1 rounded-full text-amberwarm-400 bg-amberwarm-500/10">Lab Multimedia</a>
+    </div>
+  </header>
+
+  <main>
+  <!-- BAGIAN 1: HERO & RUANG UTAMA ("Ruang") -->
+  <section id="ruang" class="relative overflow-hidden border-b border-white/[0.07]">
+    <!-- Canvas Ilustrasi Jendela Kamar Malam & Partikel Suasana Dinamis -->
+    <canvas id="room-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <!-- Gradient overlay agar keterbacaan teks tetap tinggi -->
+    <div class="absolute inset-0 bg-gradient-to-r from-night-900/90 via-night-900/65 to-night-900/80 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-night-900 via-transparent to-night-900/40 pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+        <!-- KOLOM KIRI HERO (7 Kolom) -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-8">
+          <div class="space-y-5 max-w-xl">
+            <!-- Badge kecil -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-night-850/90 border border-amberwarm-500/25 text-xs sm:text-sm text-amberwarm-400 shadow-sm">
+              <span>🌙</span>
+              <span id="hero-greeting">Selamat malam, siap fokus</span>
+            </div>
+
+            <!-- Headline besar serif -->
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold leading-[1.15] text-ivory tracking-tight">
+              Belajar jadi<br />lebih tenang.
+            </h1>
+
+            <!-- Subheadline -->
+            <p class="text-sm sm:text-base text-muted leading-relaxed">
+              Lofi yang hangat, suara hujan, dan lampu meja yang menyala. Satu tab untuk mengerjakan tugas tanpa terburu-buru.
+            </p>
+
+            <!-- Tombol Aksi -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="hero-play-btn" type="button"
+                class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-amberwarm-500 hover:bg-amberwarm-400 text-night-950 font-semibold text-sm shadow-[0_10px_25px_-5px_rgba(245,173,86,0.45)] transition transform active:scale-95 cursor-pointer">
+                <span id="hero-play-icon">▶</span>
+                <span id="hero-play-label">Putar musik</span>
+              </button>
+
+              <a href="#suasana"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-night-850/80 hover:bg-night-800 border border-white/15 text-ivory font-medium text-sm transition">
+                <span>Atur suasana</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Kartu Widget "SESI FOKUS" (Pomodoro Timer) -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 max-w-md">
+            <div class="flex items-center justify-between gap-2 mb-5">
+              <span class="text-xs font-bold tracking-[0.14em] uppercase text-amberwarm-400">SESI FOKUS</span>
+              <!-- Toggle tab Fokus (25:00) dan Istirahat (05:00) -->
+              <div class="inline-flex p-1 rounded-full bg-night-950/80 border border-white/[0.07]">
+                <button id="pomo-tab-focus" type="button"
+                  class="px-3.5 py-1 rounded-full text-xs font-semibold bg-amberwarm-500 text-night-950 transition cursor-pointer">
+                  Fokus
+                </button>
+                <button id="pomo-tab-break" type="button"
+                  class="px-3.5 py-1 rounded-full text-xs font-medium text-muted hover:text-ivory transition cursor-pointer">
+                  Istirahat
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-5 sm:gap-6">
+              <!-- Lingkaran Progress SVG -->
+              <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" stroke="rgba(244,240,234,0.1)" stroke-width="6" fill="none" />
+                  <circle id="pomo-ring" cx="50" cy="50" r="42" stroke="#f5ad56" stroke-width="6" stroke-linecap="round"
+                    fill="none" stroke-dasharray="263.89" stroke-dashoffset="0" class="transition-all duration-500" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="pomo-time" class="font-mono text-xl sm:text-2xl font-bold text-ivory tracking-tight">25:00</span>
+                </div>
+              </div>
+
+              <!-- Info Sesi & Kontrol -->
+              <div class="flex-1 space-y-3">
+                <p id="pomo-status-text" class="text-xs sm:text-sm text-muted leading-snug">
+                  Sesi <span id="pomo-session-num" class="text-ivory font-semibold">1</span> dari 4 • waktunya belajar
+                </p>
+
+                <div class="flex items-center gap-2.5">
+                  <button id="pomo-start-btn" type="button"
+                    class="px-5 py-2 rounded-full bg-amberwarm-500 hover:bg-amberwarm-400 text-night-950 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                    Mulai
+                  </button>
+                  <button id="pomo-reset-btn" type="button" title="Reset Timer"
+                    class="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 flex items-center justify-center text-ivory text-base transition cursor-pointer">
+                    ↻
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Indikator Status Audio & Suasana Aktif -->
+          <div class="flex flex-wrap items-center gap-3 text-xs text-muted">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-night-850/80 border border-white/[0.07]">
+              <span class="w-2 h-2 rounded-full bg-amberwarm-400"></span>
+              Suasana aktif: <strong id="active-scene-badge" class="text-ivory font-medium">Kamar Hujan</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-night-850/80 border border-white/[0.07]">
+              DSP Engine: <strong id="dsp-status-badge" class="text-emerald-400 font-medium">Siap (44.1 kHz)</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN HERO: MIXER 3+ LAPISAN AUDIO REAL-TIME (5 Kolom) -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Kartu 1: Pemutar Lofi ("SEDANG DIPUTAR") -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-amberwarm-400">SEDANG DIPUTAR</span>
+              <!-- Visualisasi Spektrum Mini -->
+              <div id="mini-eq" class="eq-paused flex items-end gap-1 h-4 px-2 py-0.5 rounded-full bg-white/[0.05]">
+                <span class="eq-bar w-1 h-3 bg-amberwarm-400 rounded-full" style="animation-delay: 0.0s"></span>
+                <span class="eq-bar w-1 h-3.5 bg-amberwarm-400 rounded-full" style="animation-delay: 0.2s"></span>
+                <span class="eq-bar w-1 h-2.5 bg-amberwarm-400 rounded-full" style="animation-delay: 0.4s"></span>
+                <span class="eq-bar w-1 h-3.5 bg-amberwarm-400 rounded-full" style="animation-delay: 0.15s"></span>
+              </div>
+            </div>
+
+            <!-- Cover Art + Judul Lagu -->
+            <div class="flex items-center gap-4">
+              <div id="track-cover" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-900 via-purple-900 to-amberwarm-600/60 border border-white/15 flex items-center justify-center shadow-inner flex-shrink-0">
+                <svg class="w-7 h-7 text-amberwarm-400" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h2 id="track-title" class="font-serif text-lg sm:text-xl font-semibold text-ivory truncate">Hujan di Jendela</h2>
+                <p id="track-subtitle" class="text-xs sm:text-sm text-muted truncate">Tenang • Lofi Room Mix</p>
+              </div>
+            </div>
+
+            <!-- Progress Bar Waktu -->
+            <div class="space-y-1.5">
+              <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden cursor-pointer" id="track-progress-bar">
+                <div id="track-progress-fill" class="h-full bg-amberwarm-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-mono text-muted">
+                <span id="track-current-time">0:00</span>
+                <span id="track-total-time">3:24</span>
+              </div>
+            </div>
+
+            <!-- Kontrol Pemutar & Volume Musik Lofi -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <div class="flex items-center gap-2">
+                <button id="prev-track-btn" type="button" title="Lagu Sebelumnya"
+                  class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-ivory transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+
+                <button id="player-play-btn" type="button" title="Putar / Jeda Musik Lofi"
+                  class="w-11 h-11 rounded-full bg-amberwarm-500 hover:bg-amberwarm-400 text-night-950 flex items-center justify-center shadow-lg transition transform active:scale-95 cursor-pointer">
+                  <span id="player-play-icon" class="text-base font-bold ml-0.5">▶</span>
+                </button>
+
+                <button id="next-track-btn" type="button" title="Lagu Berikutnya"
+                  class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-ivory transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+              </div>
+
+              <!-- Volume Musik Lofi -->
+              <div class="flex items-center gap-2 flex-1 max-w-[150px]">
+                <span class="text-xs text-muted">🎵</span>
+                <input id="lofi-volume-slider" type="range" min="0" max="100" value="75" class="lofi-slider" aria-label="Volume Musik Lofi" />
+                <span id="lofi-volume-val" class="text-[11px] font-mono text-muted w-8 text-right">75%</span>
+              </div>
+            </div>
+
+            <!-- Info Lagu Berikutnya -->
+            <div class="pt-2 border-t border-white/[0.07] flex items-center justify-between text-xs text-muted">
+              <span>Berikutnya • <strong id="next-track-name" class="text-ivory font-medium">Kopi Jam Dua</strong></span>
+              <span class="text-[11px] text-amberwarm-400/90">WebAudio Synth</span>
+            </div>
+          </div>
+
+          <!-- Kartu 2: Mixer "Suara alam" (6 Lapisan Sintesis Prosedural) -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-serif text-lg font-semibold text-ivory">Suara alam</h3>
+                <p class="text-xs text-muted">Campur sendiri sesuai suasana hatimu.</p>
+              </div>
+              <button id="mute-all-ambient-btn" type="button"
+                class="text-xs px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-muted hover:text-ivory transition cursor-pointer">
+                Heningkan
+              </button>
+            </div>
+
+            <div id="ambient-sliders-list" class="space-y-3">
+              <!-- Diisi dinamis oleh JS untuk 6 lapisan suara alam -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAGIAN 2: SUASANA ("Pilih ruang belajarmu") -->
+  <section id="suasana" class="py-16 sm:py-20 border-b border-white/[0.07] bg-night-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-10 space-y-2">
+        <span class="text-xs font-bold tracking-[0.16em] uppercase text-amberwarm-400">SUASANA</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ivory">Pilih ruang belajarmu</h2>
+        <p class="text-sm sm:text-base text-muted">
+          Setiap suasana punya video latar dan campuran suara alam sendiri. Pilih satu, lalu atur sesuai seleramu.
+        </p>
+      </div>
+
+      <!-- Grid 4 Kartu Pilihan Suasana -->
+      <div id="scenes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Render dinamis via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- BAGIAN 3: FOKUS ("Teman belajar yang tidak berisik" & "Tugas hari ini") -->
+  <section id="fokus" class="py-16 sm:py-20 border-b border-white/[0.07] bg-night-950/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+        <!-- Kolom Kiri (6 Kolom): Keunggulan Ruang Fokus -->
+        <div class="lg:col-span-6 space-y-8">
+          <div class="space-y-2">
+            <span class="text-xs font-bold tracking-[0.16em] uppercase text-amberwarm-400">FOKUS</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ivory leading-tight">
+              Teman belajar yang tidak berisik
+            </h2>
+          </div>
+
+          <div class="space-y-6">
+            <!-- Poin 1 -->
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-2xl bg-amberwarm-500/15 border border-amberwarm-500/30 flex items-center justify-center text-amberwarm-400 flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-base sm:text-lg text-ivory">Lofi dan suara alam</h3>
+                <p class="text-sm text-muted leading-relaxed mt-1">
+                  Campur musik dengan hujan, api unggun, burung, angin, ombak, atau jangkrik. Volumenya diatur satu per satu.
+                </p>
+              </div>
+            </div>
+
+            <!-- Poin 2 -->
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-2xl bg-amberwarm-500/15 border border-amberwarm-500/30 flex items-center justify-center text-amberwarm-400 flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-base sm:text-lg text-ivory">Timer pomodoro</h3>
+                <p class="text-sm text-muted leading-relaxed mt-1">
+                  Belajar 25 menit, istirahat 5 menit. Pola sederhana supaya kepala tetap segar sampai malam.
+                </p>
+              </div>
+            </div>
+
+            <!-- Poin 3 -->
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-2xl bg-amberwarm-500/15 border border-amberwarm-500/30 flex items-center justify-center text-amberwarm-400 flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="14" rx="2" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 20h8M12 18v2" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-base sm:text-lg text-ivory">Latar video animasi</h3>
+                <p class="text-sm text-muted leading-relaxed mt-1">
+                  Empat suasana kamar yang bergerak pelan. Matikan kapan saja kalau ingin hemat baterai.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (6 Kolom): Kartu "Tugas hari ini" -->
+        <div class="lg:col-span-6">
+          <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ivory">Tugas hari ini</h3>
+              <span id="todo-counter" class="text-xs sm:text-sm font-medium text-muted">2 dari 4 selesai</span>
+            </div>
+
+            <!-- Progress bar hijau lembut -->
+            <div class="w-full h-2 rounded-full bg-white/[0.08] overflow-hidden">
+              <div id="todo-progress-bar" class="h-full bg-emerald-400/80 rounded-full transition-all duration-300" style="width: 50%"></div>
+            </div>
+
+            <!-- Daftar Tugas Interaktif -->
+            <ul id="todo-list" class="space-y-2.5">
+              <!-- Diisi via JS -->
+            </ul>
+
+            <!-- Form Tambah Tugas Baru -->
+            <form id="todo-form" class="flex items-center gap-2.5 pt-2">
+              <input id="todo-input" type="text" placeholder="Tambah tugas baru"
+                class="flex-1 px-4 py-3 rounded-2xl bg-night-950/80 border border-white/10 focus:border-amberwarm-500/60 focus:outline-none text-sm text-ivory placeholder-muted/70 transition" />
+              <button type="submit"
+                class="px-5 py-3 rounded-2xl bg-amberwarm-500 hover:bg-amberwarm-400 text-night-950 font-semibold text-sm transition cursor-pointer">
+                Tambah
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-8 bg-night-950 border-t border-white/[0.07]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+      <div>
+        <strong class="text-ivory font-serif text-sm">Lofi Study Room</strong> — Dibuat untuk teman belajar yang butuh tenang.
+      </div>
+      <div class="text-center">
+        Kelompok <span class="text-amberwarm-400 font-semibold">Telyu Lantern</span> • Sistem Multimedia (CBK2CAB3)
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="#ruang" class="hover:text-ivory transition">Ruang</a>
+        <span>•</span>
+        <a href="#suasana" class="hover:text-ivory transition">Suasana</a>
+        <span>•</span>
+        <a href="#fokus" class="hover:text-ivory transition">Fokus</a>
+        <span>•</span>
+        <a href="/lab" class="hover:text-amberwarm-400 transition">Lab Multimedia</a>
+      </div>
+    </div>
+  </footer>
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 relative">
+      <button id="close-login-btn" type="button" aria-label="Tutup" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.15] flex items-center justify-center text-muted hover:text-ivory cursor-pointer">✕</button>
+      <div class="space-y-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-amberwarm-400">Ruang Personal</span>
+        <h3 id="auth-title" class="font-serif text-2xl font-semibold text-ivory">Masuk ke Lofi Study Room</h3>
+        <p id="auth-help" class="text-xs text-muted">Daftar agar tugas, suasana, dan riwayatmu bisa dibuka lagi dari perangkat lain.</p>
+      </div>
+      <form id="login-form" class="space-y-3">
+        <input name="username" required autocomplete="username" placeholder="Username" aria-label="Username" class="w-full px-4 py-2.5 rounded-xl bg-night-950 border border-white/15 text-sm text-ivory focus:border-amberwarm-500 focus:outline-none" />
+        <input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Password (min. 6 karakter)" aria-label="Password" class="w-full px-4 py-2.5 rounded-xl bg-night-950 border border-white/15 text-sm text-ivory focus:border-amberwarm-500 focus:outline-none" />
+        <input name="displayName" id="display-name-input" maxlength="40" placeholder="Nama panggilan" aria-label="Nama panggilan" class="hidden w-full px-4 py-2.5 rounded-xl bg-night-950 border border-white/15 text-sm text-ivory focus:border-amberwarm-500 focus:outline-none" />
+        <p id="auth-error" class="text-xs text-rose-300 min-h-[1rem]"></p>
+        <button type="submit" id="auth-submit" class="w-full py-2.5 rounded-xl bg-amberwarm-500 hover:bg-amberwarm-400 text-night-950 font-semibold text-sm transition cursor-pointer">Masuk</button>
+        <button type="button" id="auth-switch" class="w-full text-xs text-muted hover:text-ivory cursor-pointer">Belum punya akun? Daftar</button>
+      </form>
+      <form id="account-form" class="hidden space-y-3">
+        <label class="block text-xs font-medium text-muted">Nama panggilan
+          <input name="displayName" maxlength="40" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-night-950 border border-white/15 text-sm text-ivory focus:border-amberwarm-500 focus:outline-none" /></label>
+        <label class="block text-xs font-medium text-muted">Target fokus harian
+          <select name="dailyGoal" class="mt-1.5 w-full px-4 py-2.5 rounded-xl bg-night-950 border border-white/15 text-sm text-ivory focus:border-amberwarm-500 focus:outline-none">
+            <option value="2">2 Sesi Pomodoro (50 Menit)</option>
+            <option value="4">4 Sesi Pomodoro (100 Menit)</option>
+            <option value="6">6 Sesi Pomodoro (150 Menit)</option>
+          </select></label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amberwarm-500 hover:bg-amberwarm-400 text-night-950 font-semibold text-sm transition cursor-pointer">Simpan</button>
+        <button type="button" id="logout-btn" class="w-full py-2 rounded-xl border border-white/15 text-sm text-ivory hover:bg-white/[0.07] cursor-pointer">Keluar</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

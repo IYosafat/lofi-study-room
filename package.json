@@ -1,0 +1,16 @@
+{
+  "name": "lofi-study-room",
+  "version": "1.0.0",
+  "description": "Lofi Study Room - Tugas Besar Sistem Multimedia (CBK2CAB3), Kelompok Telyu Lantern",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/api.test.js",
+    "build:css": "tailwindcss -c tailwind.config.js -i styles/input.css -o public/css/app.css --minify"
+  },
+  "dependencies": { "express": "^4.21.0" },
+  "devDependencies": { "tailwindcss": "^3.4.0" }
+}
